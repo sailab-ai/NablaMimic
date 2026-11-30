@@ -10,7 +10,7 @@ authors:
   - name: "The NablaMimic Authors"
 version: 0.2.0
 license: Apache-2.0
-repository-code: "https://github.com/OamIcs/NablaMimic"
+repository-code: "https://github.com/sailab-ai/NablaMimic"
 keywords:
   - motion tracking
   - humanoid

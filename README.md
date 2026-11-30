@@ -3,9 +3,9 @@
 <p align="center"><b>Humanoid motion tracking in minutes, learned from exact simulator gradients.</b></p>
 
 <p align="center">
-  <a href="https://sailab.ai/nablamimic/assets/nablamimic.pdf"><img alt="Paper" src="assets/badge_arxiv.svg" height="36"></a>
+  <a href="https://arxiv.org/abs/2610.41654"><img alt="Paper" src="assets/badge_arxiv.svg" height="36"></a>
   <a href="https://sailab.ai/nablamimic/"><img alt="Project page" src="assets/badge_page.svg" height="36"></a>
-  <a href="https://github.com/OamIcs/NablaEngine"><img alt="NablaEngine" src="assets/badge_engine.svg" height="36"></a>
+  <a href="https://github.com/sailab-ai/NablaEngine"><img alt="NablaEngine" src="assets/badge_engine.svg" height="36"></a>
   <a href="LICENSE"><img alt="License" src="assets/badge_license.svg" height="36"></a>
 </p>
 
@@ -42,10 +42,14 @@ motion error in real time.</sub></p>
   score, in 8 minutes on one RTX PRO 6000, and levels off at about 0.91, with no clip failed.
 - 🧮 **Exact gradients, no world model.** Per-sample clipping and gradient-derived action targets make the simulator's
   own gradients usable, where first-order methods such as SHAC break down.
-- 🖥️ **One GPU, one command.** Training runs on [NablaEngine](https://github.com/OamIcs/NablaEngine), a fused
+- 🖥️ **One GPU, one command.** Training runs on [NablaEngine](https://github.com/sailab-ai/NablaEngine), a fused
   differentiable engine for the G1, or on MuJoCo Warp.
 
-📄 [Paper](https://sailab.ai/nablamimic/assets/nablamimic.pdf) · 🌐 [Project page](https://sailab.ai/nablamimic/) · ⚙️ [NablaEngine](https://github.com/OamIcs/NablaEngine)
+📄 [Paper](https://arxiv.org/abs/2610.41654) · 🌐 [Project page](https://sailab.ai/nablamimic/) · ⚙️ [NablaEngine](https://github.com/sailab-ai/NablaEngine)
+
+> This repository holds the configuration of the paper's first version (arXiv v1). The paper's current version (v2) and
+> the [project page](https://sailab.ai/nablamimic/) report results of the updated configuration, which will be released with
+> the ∇PO library.
 
 ## 🛠️ Installation
 
@@ -53,7 +57,7 @@ Linux x86_64, an NVIDIA GPU with a CUDA 12 driver, Python 3.12, and the `nvcc` o
 for Blackwell GPUs) for the engine's one-time build.
 
 ```bash
-git clone https://github.com/OamIcs/NablaMimic && cd NablaMimic
+git clone https://github.com/sailab-ai/NablaMimic && cd NablaMimic
 bash scripts/setup_env.sh    # .venv with pinned versions, the patched MuJoCo Warp, Menagerie's G1, NablaEngine, nablamimic
 source .venv/bin/activate
 ```

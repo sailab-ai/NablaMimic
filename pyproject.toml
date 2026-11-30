@@ -31,12 +31,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-engine = ["nablaengine[jax] @ git+https://github.com/OamIcs/NablaEngine.git@c61a6fe7f5ec47c7f4f9b0a4c055d60cbe40807c"]  # NablaEngine (--physics engine, ppo.py)
+engine = ["nablaengine[jax] @ git+https://github.com/sailab-ai/NablaEngine.git@c61a6fe7f5ec47c7f4f9b0a4c055d60cbe40807c"]  # NablaEngine (--physics engine, ppo.py)
 data = ["huggingface_hub"]  # scripts/download_lafan1.sh, scripts/download_bones_seed.sh
 test = ["pytest"]
 
 [project.urls]
-Repository = "https://github.com/OamIcs/NablaMimic"
+Repository = "https://github.com/sailab-ai/NablaMimic"
 
 [tool.setuptools.packages.find]
 where = ["src"]
