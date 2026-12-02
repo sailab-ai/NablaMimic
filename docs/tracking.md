@@ -5,7 +5,7 @@ G1, `scripts/setup_menagerie.sh`; set `$MENAGERIE_DIR`).
 
 - **Data**: LAFAN1 retargeted to the G1 (non-commercial licence), downloaded by the user with
   `scripts/download_lafan1.sh`; the directory is `task.data_dir` or `$LAFAN1_G1_DIR`. Processed clips are cached under
-  `$NABLAMIMIC_DATA` (default `~/.cache/nablamimic`), keyed by each source file's sha256.
+  `$NABLAPO_DATA` (default `~/.cache/nablapo`), keyed by each source file's sha256.
 - **Actions**: joint setpoints around the default pose (absolute) or around the next reference frame
   (`task.residual_action`), PD control at 50 Hz with 4 physics substeps.
 - **Observation**: a 10-frame proprioception history and a goal of 10 future reference frames plus the anchor
@@ -17,10 +17,10 @@ G1, `scripts/setup_menagerie.sh`; set `$MENAGERIE_DIR`).
 Published configurations: `configs/paper/nablamimic_arxiv_v1/` and `configs/paper/nablamimic_arxiv_v2/` (the final
 configuration of arXiv v2: `lafan1_tracking.toml`). The current default LAFAN1 recipe: `configs/lafan1_tracking.toml`
 (the v2 configuration with continuation window starts and the body-origin velocity in training). Evaluation
-protocols: `configs/eval/lafan1_nominal_v1.toml` and
-`lafan1_nominal_origin.toml` (returns scored with the reference velocity at the body origin).
+protocols (shipped in nablapo): `lafan1_nominal_v1` and `lafan1_nominal_origin` (returns scored with the reference
+velocity at the body origin).
 
 ```bash
 export LAFAN1_G1_DIR=... MENAGERIE_DIR=... XLA_PYTHON_CLIENT_PREALLOCATE=false
-nablamimic-train configs/paper/nablamimic_arxiv_v2/lafan1_tracking.toml --out runs/lafan1_s0 --set run.seed=0
+nablapo-train configs/paper/nablamimic_arxiv_v2/lafan1_tracking.toml --out runs/lafan1_s0 --set run.seed=0
 ```

@@ -2,59 +2,29 @@
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
+# The configurations and documentation of ∇Mimic on the nablapo library; this repository has no Python code of its own.
+# `pip install .` (or with extras) installs the pinned library.
 [project]
 name = "nablamimic"
-dynamic = ["version"]  # nablamimic.__version__
-description = "NablaMimic: humanoid motion tracking with first-order policy optimization through exact differentiable simulators (JAX)"
+version = "0.3.1"
+description = "NablaMimic: the configurations of ∇Mimic (humanoid motion tracking with first-order policy optimization) on nablapo"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
 authors = [{name = "The NablaMimic Authors"}]
 requires-python = ">=3.12"
-classifiers = [
-    "Environment :: GPU :: NVIDIA CUDA :: 12",
-    "Intended Audience :: Science/Research",
-    "Operating System :: POSIX :: Linux",
-    "Programming Language :: Python :: 3.12",
-    "Topic :: Scientific/Engineering :: Artificial Intelligence",
-]
-# The policy loader (nablamimic.policy) needs NumPy only; training needs the jax extra and a physics backend.
-dependencies = ["numpy>=2.0"]
+dependencies = ["nablapo==0.1.0"]
 
 [project.optional-dependencies]
-# Exact pins where an ABI or file format forces them: the JAX version the engine's FFI is built for, and the MuJoCo
-# release whose model files and MJX containers the tasks use. requirements-lock.txt holds the tested set.
-jax = ["jax==0.12.0.1", "optax==0.2.8", "mujoco==3.17.0", "mujoco-mjx==3.17.0", "scipy>=1.11"]
-cuda = ["jax[cuda12]==0.12.0.1"]
-engine = ["nablaengine[jax] @ git+https://github.com/sailab-ai/NablaEngine.git@8050a65daa71fbbcfe84b1b74d85443c2db960fa"]  # NablaEngine 1.0.5
-warp = ["warp-lang==1.18.0"]  # plus the patched MuJoCo Warp tree of scripts/setup_mujoco_warp.sh
-data = ["huggingface_hub>=0.24"]
-checks = ["pytest>=8", "ruff>=0.6"]
-
-[project.scripts]
-nablamimic-train = "nablamimic.cli.train:main"
-nablamimic-eval = "nablamimic.cli.eval:main"
-nablamimic-export-policy = "nablamimic.cli.export:main"
-nablamimic-setup-warp = "nablamimic.cli.setup_warp:main"
+jax = ["nablapo[jax]==0.1.0"]
+cuda = ["nablapo[cuda]==0.1.0"]
+engine = ["nablapo[engine]==0.1.0"]
+warp = ["nablapo[warp]==0.1.0"]
+data = ["nablapo[data]==0.1.0"]
 
 [project.urls]
 Repository = "https://github.com/sailab-ai/NablaMimic"
+Library = "https://github.com/sailab-ai/NablaPO"
 
-[tool.setuptools.packages.find]
-where = ["src"]
-
-[tool.setuptools.package-data]
-nablamimic = ["data/*.sha256"]
-
-[tool.setuptools.dynamic]
-version = {attr = "nablamimic.__version__"}
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "-q"
-
-[tool.ruff]
-line-length = 120
-
-[tool.ruff.lint]
-select = ["E4", "E7", "E9", "F"]
+[tool.setuptools]
+packages = []

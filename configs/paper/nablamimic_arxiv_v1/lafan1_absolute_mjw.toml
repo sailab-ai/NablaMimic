@@ -1,10 +1,2 @@
-# lafan1_absolute.toml on the patched MuJoCo Warp, with the backward conventions of NablaEngine (self-contact normal
-# held constant below 1 mm, segment parameters of near-parallel capsules held constant) and the scaled right-hand side
-# of patch 0004 in the adjoint's IFT solve.
-base = "lafan1_absolute.toml"
-
-[task]
-physics = "warp"
-warp_adj_normal = 3
-warp_adj_parallel = 1
-warp_ift_solve = 1
+# paper/nablamimic_arxiv_v1/lafan1_absolute_mjw.toml of nablapo 0.1.0 (the shipped config, unchanged); keys added here and --set override it.
+base = "nablapo:paper/nablamimic_arxiv_v1/lafan1_absolute_mjw.toml"

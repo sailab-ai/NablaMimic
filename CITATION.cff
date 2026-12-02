@@ -7,7 +7,7 @@ abstract: >-
   differentiable simulator (NablaEngine or a patched MuJoCo Warp): the code and configurations of ∇Mimic.
 authors:
   - name: "The NablaMimic Authors"
-version: 0.3.0
+version: 0.3.1
 license: Apache-2.0
 repository-code: "https://github.com/sailab-ai/NablaMimic"
 keywords:

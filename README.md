@@ -20,6 +20,9 @@
 
 ## 📰 News
 
+- **2026-12-02, 0.3.1:** NablaMimic now runs on ∇PO (NablaPO), our general library for policy learning through
+  environment gradients: [project page](https://sailab.ai/nablapo/) · [code](https://github.com/sailab-ai/NablaPO).
+  Same configurations and results.
 - **2026-12-01, 0.3.0:** the code and configurations of the paper's second version; `configs/lafan1_tracking.toml` is the
   configuration of the results below.
 - **2026-11-27:** the paper's second version on [arXiv](https://arxiv.org/abs/2610.41654).
@@ -60,7 +63,7 @@ for Blackwell GPUs) for NablaEngine's one-time build.
 
 ```bash
 git clone https://github.com/sailab-ai/NablaMimic && cd NablaMimic
-bash scripts/setup_env.sh      # .venv: pinned versions, patched MuJoCo Warp, Menagerie's G1, NablaEngine, nablamimic
+bash scripts/setup_env.sh      # .venv: pinned nablapo + NablaEngine, patched MuJoCo Warp, Menagerie's G1
 source .venv/bin/activate
 ```
 
@@ -71,9 +74,9 @@ Details: [docs/installation.md](docs/installation.md).
 ```bash
 export XLA_PYTHON_CLIENT_PREALLOCATE=false
 bash scripts/download_lafan1.sh && export LAFAN1_G1_DIR=$PWD/data/lafan1_g1    # LAFAN1 (CC BY-NC-ND 4.0)
-nablamimic-train configs/lafan1_tracking.toml --out runs/lafan1_s0 --set run.seed=0    # the results above
+nablapo-train configs/lafan1_tracking.toml --out runs/lafan1_s0 --set run.seed=0    # the results above
 # the paper's v2 configuration: configs/paper/nablamimic_arxiv_v2/lafan1_tracking.toml
-nablamimic-eval runs/lafan1_s0 --protocol lafan1_nominal_origin
+nablapo-eval runs/lafan1_s0 --protocol lafan1_nominal_origin
 ```
 
 ## 📚 Documentation

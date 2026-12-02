@@ -3,7 +3,5 @@ Copyright 2026 The NablaMimic Authors
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
-It includes or adapts third-party material, listed with its licences in THIRD_PARTY_NOTICES.md:
-patches to MuJoCo Warp (Apache-2.0, The Newton Developers), constants transcribed from mjlab (Apache-2.0,
-The mjlab Developers) and the tracking reward terms and observations of BeyondMimic (MIT, The Isaac Lab Project
-Developers).
+It holds configurations, scripts and documentation for the nablapo library (Apache-2.0), which carries its own
+NOTICE and third-party notices; THIRD_PARTY_NOTICES.md lists what the setup scripts fetch.

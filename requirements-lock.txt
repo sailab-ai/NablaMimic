@@ -1,19 +1,19 @@
 # The tested environment: Python 3.12, Linux x86_64, NVIDIA driver with CUDA 12. Installed by scripts/setup_env.sh,
-# which adds the CUDA 12 build of warp-lang 1.18.0 from the NVIDIA/warp GitHub release (the PyPI wheel targets CUDA 13),
-# the patched MuJoCo Warp (scripts/setup_mujoco_warp.sh), NablaEngine (without dependencies: they are listed here)
-# and this package:
-#   nablaengine[jax] @ git+https://github.com/sailab-ai/NablaEngine.git@8050a65daa71fbbcfe84b1b74d85443c2db960fa
+# which adds the CUDA 12 build of warp-lang 1.18.0 from the NVIDIA/warp GitHub release (the PyPI wheel targets CUDA 13)
+# and the patched MuJoCo Warp (nablapo-setup-warp).
 absl-py==2.5.1
 etils==1.14.0
 fsspec==2026.9.0
 glfw==2.11.0
-jax==0.12.0.1
 jax-cuda12-pjrt==0.12.0.1
 jax-cuda12-plugin==0.12.0.1
+jax==0.12.0.1
 jaxlib==0.12.0.1
 ml_dtypes==0.6.0
-mujoco==3.17.0
 mujoco-mjx==3.17.0
+mujoco==3.17.0
+nablaengine==1.0.5
+nablapo==0.1.0
 numpy==2.5.4
 nvidia-cublas-cu12==12.9.2.10
 nvidia-cuda-cccl-cu12==12.9.27

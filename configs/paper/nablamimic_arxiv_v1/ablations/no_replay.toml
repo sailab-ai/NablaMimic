@@ -1,9 +1,2 @@
-# Ablation of lafan1_absolute.toml: no replay starts (windows continue from the previous window's end state); 1.5 h.
-base = "../lafan1_absolute.toml"
-
-[learner.collector]
-replay_steps = 0
-envs = 0
-
-[run]
-hours = 1.5
+# paper/nablamimic_arxiv_v1/ablations/no_replay.toml of nablapo 0.1.0 (the shipped config, unchanged); keys added here and --set override it.
+base = "nablapo:paper/nablamimic_arxiv_v1/ablations/no_replay.toml"

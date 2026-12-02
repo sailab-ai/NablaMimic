@@ -1,3 +1,2 @@
-# The residual-action variant of lafan1_absolute_mjw.toml (the method on the other simulator).
-base = "lafan1_absolute_mjw.toml"
-techniques = ["residual_actions"]
+# paper/nablamimic_arxiv_v1/lafan1_residual_mjw.toml of nablapo 0.1.0 (the shipped config, unchanged); keys added here and --set override it.
+base = "nablapo:paper/nablamimic_arxiv_v1/lafan1_residual_mjw.toml"

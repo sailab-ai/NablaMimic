@@ -1,36 +1,12 @@
 # Third-party notices
 
-This repository is licensed under the Apache License 2.0 (`LICENSE`, `NOTICE`). It contains, adapts or re-implements
-the third-party material below, and its setup scripts fetch further third-party code and data that are not part of the
-repository. Each item names where it is used.
+This repository is licensed under the Apache License 2.0 (`LICENSE`, `NOTICE`). It holds configurations, scripts and
+documentation; the code is the `nablapo` library (<https://github.com/sailab-ai/NablaPO>, pinned to 0.1.0), whose own
+`THIRD_PARTY_NOTICES.md` lists the third-party code it contains, adapts or re-implements (MuJoCo Warp patches, mjlab
+constants, BeyondMimic's tracking reward terms and observations, and others). The setup scripts fetch the third-party
+code and data below, which are not part of the repository.
 
 ## Code and models
-
-### MuJoCo Warp (Apache License 2.0, Copyright 2025 The Newton Developers)
-
-<https://github.com/google-deepmind/mujoco_warp>; the analytic-adjoint fork <https://github.com/etaoxing/mujoco_warp>
-(commit `357a75d`, pull request #1 at `4af093f`) is fetched by `nablamimic-setup-warp` (`scripts/setup_mujoco_warp.sh`), not shipped.
-
-- `patches/mujoco_warp/0001-0004`: modifications of `mujoco_warp/_src/collision_primitive_core.py`,
-  `mujoco_warp/_src/forward_adjoint.py` and `mujoco_warp/_src/adjoint.py` (backward-pass switches); each patched file
-  carries a modification notice. Distributed under the Apache License 2.0, in the repository and in the wheel
-  (`nablamimic/patches/mujoco_warp`).
-- `src/nablamimic/physics/_smooth_gen.py` generates a Warp kernel whose formulas follow `mujoco_warp/_src/smooth.py`.
-- `src/nablamimic/physics/_warp_rne.py` replaces `smooth_qvel_backward` of `mujoco_warp/_src/forward_adjoint.py` at run
-  time with a version that follows it and calls its kernels.
-- `src/nablamimic/physics/warp.py` drives MuJoCo Warp as a library.
-
-### MuJoCo and MJX (Apache License 2.0, Google DeepMind)
-
-<https://github.com/google-deepmind/mujoco>; used as libraries (pinned `mujoco==3.17.0`, `mujoco-mjx==3.17.0`), including
-the internal modules `mujoco.mjx._src.math` and `mujoco.mjx._src.smooth`.
-
-### mjlab (Apache License 2.0, Copyright 2025 The mjlab Developers)
-
-<https://github.com/mujocolab/mjlab>. `src/nablamimic/tasks/g1/robot.py` transcribes the G1 model settings of
-`mjlab.asset_zoo.robots.unitree_g1`: the seven sole capsules per foot, the contact pairs and excluded body pairs, solref
-/ solimp, the joint parameters and the widened setpoint range. `src/nablamimic/tasks/g1/model.py` uses mjlab's PD-gain rule
-(kp = armature x (2 pi 10 Hz)^2, kd = 4 x armature x 2 pi 10 Hz) and its knees-bent keyframe.
 
 ### MuJoCo Menagerie, Unitree G1 (BSD 3-Clause License, Unitree Robotics)
 
@@ -67,38 +43,11 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### BeyondMimic, whole_body_tracking (MIT License, The Isaac Lab Project Developers)
+### nablapo and NablaEngine
 
-<https://github.com/HybridRobotics/whole_body_tracking>. `src/nablamimic/tasks/tracking/env.py` follows its tracking reward
-terms and anchor-relative observation. No source is copied. Its licence:
-
-```
-Copyright (c) 2024, The Isaac Lab Project Developers.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-### NablaEngine
-
-A separate package (<https://github.com/sailab-ai/NablaEngine>, distribution `nablaengine`, import package
-`nablaengine`, pinned to its release 1.0.5, commit `8050a65`), licensed under the Apache License 2.0 with its
-own notices; installed by `scripts/setup_env.sh`, not shipped here.
+Separate packages, licensed under the Apache License 2.0 with their own notices: `nablapo` 0.1.0
+(<https://github.com/sailab-ai/NablaPO>) and NablaEngine 1.0.5 (<https://github.com/sailab-ai/NablaEngine>, distribution
+`nablaengine`); installed by `scripts/setup_env.sh` from PyPI, not shipped here.
 
 ## Data (never redistributed)
 
@@ -111,7 +60,7 @@ own notices; installed by `scripts/setup_env.sh`, not shipped here.
 
 ## Methods followed
 
-The code follows, and cites in its docstrings, these published works: SuperMimic (Liao et al. 2026, arXiv:2610.28480;
+The configurations use the methods of these published works (the library code cites them in its docstrings): SuperMimic (Liao et al. 2026, arXiv:2610.28480;
 environment, actor, reset sampling), PODS (Zamora Mora et al. 2021, "PODS: Policy Optimization via Differentiable
 Simulation"; action targets), BeyondMimic (Liao et al. 2025, arXiv:2508.08241; reward, observations), BlinkMimic (Chen
 2026, <https://github.com/fuyichen0725/blinkmimic>; Muon on the actor, the early learning-rate boost and the

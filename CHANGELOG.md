@@ -2,6 +2,17 @@
 
 All notable changes to this project are listed here. The project follows semantic versioning on 0.x.
 
+## 0.3.1
+
+The code moves to the `nablapo` library: this repository now pins `nablapo==0.1.0` (PyPI) and holds the ∇Mimic
+configurations, the data scripts, the documentation and the results. No change in what is trained or evaluated.
+
+- `configs/` are one-line references to the configs nablapo 0.1.0 ships (`base = "nablapo:paper/..."`), identical to
+  those of 0.3.0 (the technique blocks, evaluation protocols and `MANIFEST.toml` ship in nablapo).
+- Commands: `nablapo-train`, `nablapo-eval`, `nablapo-export-policy`, `nablapo-setup-warp`; environment variables
+  `$NABLAPO_DATA`, `$NABLAPO_CONFIGS`; policies load with `nablapo.policy.load`.
+- NablaEngine 1.0.5 from PyPI (`nablaengine==1.0.5`, the release commit `8050a65`).
+
 ## 0.3.0
 
 Matches ∇Mimic, arXiv 2610.41654 version 2.

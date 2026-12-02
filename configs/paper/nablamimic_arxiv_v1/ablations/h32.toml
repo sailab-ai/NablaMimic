@@ -1,8 +1,2 @@
-# Ablation of lafan1_absolute.toml: H = 32 windows instead of 64; 1.5 h.
-base = "../lafan1_absolute.toml"
-
-[learner.window]
-horizon = 32
-
-[run]
-hours = 1.5
+# paper/nablamimic_arxiv_v1/ablations/h32.toml of nablapo 0.1.0 (the shipped config, unchanged); keys added here and --set override it.
+base = "nablapo:paper/nablamimic_arxiv_v1/ablations/h32.toml"
