@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "nablamimic"
 dynamic = ["version"]  # nablamimic.__version__
-description = "NablaMimic: whole-body motion tracking for the Unitree G1 by backpropagation through a differentiable simulator"
+description = "NablaMimic: humanoid motion tracking with first-order policy optimization through exact differentiable simulators (JAX)"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
@@ -18,22 +18,24 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
-# The tested versions (requirements-lock.txt). MuJoCo Warp is the patched editable tree of scripts/setup_mujoco_warp.sh
-# and warp-lang the CUDA 12 build of the NVIDIA/warp release (scripts/setup_env.sh installs both).
-dependencies = [
-    "jax[cuda12]==0.12.0.1",
-    "mujoco==3.17.0",
-    "mujoco-mjx==3.17.0",
-    "optax==0.2.8",
-    "numpy>=2.0",
-    "scipy",
-    "warp-lang==1.18.0",
-]
+# The policy loader (nablamimic.policy) needs NumPy only; training needs the jax extra and a physics backend.
+dependencies = ["numpy>=2.0"]
 
 [project.optional-dependencies]
-engine = ["nablaengine[jax] @ git+https://github.com/sailab-ai/NablaEngine.git@c61a6fe7f5ec47c7f4f9b0a4c055d60cbe40807c"]  # NablaEngine (--physics engine, ppo.py)
-data = ["huggingface_hub"]  # scripts/download_lafan1.sh, scripts/download_bones_seed.sh
-test = ["pytest"]
+# Exact pins where an ABI or file format forces them: the JAX version the engine's FFI is built for, and the MuJoCo
+# release whose model files and MJX containers the tasks use. requirements-lock.txt holds the tested set.
+jax = ["jax==0.12.0.1", "optax==0.2.8", "mujoco==3.17.0", "mujoco-mjx==3.17.0", "scipy>=1.11"]
+cuda = ["jax[cuda12]==0.12.0.1"]
+engine = ["nablaengine[jax] @ git+https://github.com/sailab-ai/NablaEngine.git@8050a65daa71fbbcfe84b1b74d85443c2db960fa"]  # NablaEngine 1.0.5
+warp = ["warp-lang==1.18.0"]  # plus the patched MuJoCo Warp tree of scripts/setup_mujoco_warp.sh
+data = ["huggingface_hub>=0.24"]
+checks = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+nablamimic-train = "nablamimic.cli.train:main"
+nablamimic-eval = "nablamimic.cli.eval:main"
+nablamimic-export-policy = "nablamimic.cli.export:main"
+nablamimic-setup-warp = "nablamimic.cli.setup_warp:main"
 
 [project.urls]
 Repository = "https://github.com/sailab-ai/NablaMimic"
@@ -41,8 +43,15 @@ Repository = "https://github.com/sailab-ai/NablaMimic"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+nablamimic = ["data/*.sha256"]
+
 [tool.setuptools.dynamic]
 version = {attr = "nablamimic.__version__"}
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
 
 [tool.ruff]
 line-length = 120

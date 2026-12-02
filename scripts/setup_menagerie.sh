@@ -3,10 +3,11 @@
 # scripts/menagerie_unitree_g1.sha256: the robot model (robot.py builds the mjlab G1 from scene_mjx.xml) and the model
 # the LAFAN1 references are processed with. The files must stay unmodified (meshes and geom order set the contact pairs).
 #
-#   bash scripts/setup_menagerie.sh [DEST]      # DEST default $MENAGERIE_DIR, else third_party/mujoco_menagerie
+#   bash scripts/setup_menagerie.sh [DEST]      # DEST default $MENAGERIE_DIR, else the library default
+#                                               # <$NABLAMIMIC_DATA or ${XDG_CACHE_HOME:-~/.cache}/nablamimic>/mujoco_menagerie
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DEST="${1:-${MENAGERIE_DIR:-$ROOT/third_party/mujoco_menagerie}}"
+DEST="${1:-${MENAGERIE_DIR:-${NABLAMIMIC_DATA:-${XDG_CACHE_HOME:-$HOME/.cache}/nablamimic}/mujoco_menagerie}}"
 REV=f3b6013629c7b94f8ee93fd977b161fa8350f9bc
 if [[ ! -d "$DEST/.git" ]]; then
   mkdir -p "$(dirname "$DEST")"

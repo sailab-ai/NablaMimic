@@ -12,97 +12,75 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/results_levels.gif">
-    <img src="assets/results_levels_light.gif" width="780" alt="LAFAN1 return against training time for ∇Mimic, SuperMimic and PPO, at four return levels">
+    <img src="assets/results_levels_light.gif" width="880" alt="LAFAN1 full-clip return against training time for ∇Mimic, InstantTrack, SuperMimic and PPO, at four return levels: 0.721, 0.866, 0.890 and 0.938">
   </picture>
 </p>
 
-∇Mimic (NablaMimic) trains one policy that tracks every LAFAN1 clip on the Unitree G1 by backpropagating through an
-exact differentiable simulator. The policy gradient comes from the simulator itself, with no learned world model.
+∇Mimic (NablaMimic) trains one policy that tracks every LAFAN1 clip on the Unitree G1 from exact simulator gradients.
 
-## ⚡ 8 minutes on one GPU, and you have a policy
+## 📰 News
+
+- **2026-12-01, 0.3.0:** the code and configurations of the paper's second version; `configs/lafan1_tracking.toml` is the
+  configuration of the results below.
+- **2026-11-27:** the paper's second version on [arXiv](https://arxiv.org/abs/2610.41654).
+- **2026-11-03, 0.2.0:** default recipe with an EMA actor and learning-rate warmup.
+- **2026-10-31, 0.1.0:** first release; paper on arXiv (2026-10-30).
+
+## ⚡ Under 5 minutes on one GPU, and you have a policy
 
 <p align="center">
-  <img src="assets/demo_8min.gif" width="744" alt="Four LAFAN1 motions tracked by a policy trained for 8 minutes">
+  <img src="assets/demo_4min.gif" width="744" alt="Four LAFAN1 motions tracked by a policy trained for 4 minutes">
 </p>
-<p align="center"><sub>One policy after 8 minutes of training on one RTX PRO 6000. Grey: the simulated robot; blue: the
-reference motion, shifted sideways.</sub></p>
+<p align="center"><sub>4 minutes of training on one RTX PRO 6000. Blue: the reference.</sub></p>
 
-## 🎯 Converged: on the reference, with live tracking error
+## 🎯 Converged: on the reference
 
 <p align="center">
-  <img src="assets/demo_converged.gif" width="800" alt="∇Mimic after 2.9 hours and PPO after 6 hours, each with the reference drawn on the robot and live tracking-error bars">
+  <img src="assets/demo_converged.gif" width="800" alt="∇Mimic after 83 minutes and PPO after 6 hours, each with the reference drawn on the robot and live tracking-error bars">
 </p>
-<p align="center"><sub>Left: ∇Mimic, trained 2.9 hours. Right: PPO (BeyondMimic configuration), trained 6 hours. The
-reference starts on top of the robot, so any drift shows at a glance; the bars show the anchor drift and the body
-motion error in real time.</sub></p>
+<p align="center"><sub>∇Mimic, 83 minutes, vs. PPO, 6 hours: after 30 s of dance, 5 cm off vs. 1.9 m.</sub></p>
 
 ## ✨ Highlights
 
-- 🚀 **Fast.** On LAFAN1 (40 clips, 2.45 h of motion), ∇Mimic reaches a normalized return of 0.82, SuperMimic's reported
-  score, in 8 minutes on one RTX PRO 6000, and levels off at about 0.91, with no clip failed.
-- 🧮 **Exact gradients, no world model.** Per-sample clipping and gradient-derived action targets make the simulator's
-  own gradients usable, where first-order methods such as SHAC break down.
-- 🖥️ **One GPU, one command.** Training runs on [NablaEngine](https://github.com/sailab-ai/NablaEngine), a fused
-  differentiable engine for the G1, or on MuJoCo Warp.
+- 🚀 **633× faster than PPO** on MuJoCo Warp (est.), 220× on NablaEngine: PPO's 6-hour return in 1.2 minutes.
+- ⏱️ **41× faster than SuperMimic**: its reported 3-hour score (0.866) in 4.4 minutes.
+- 📈 **+20% higher return** than PPO's plateau: 0.938 vs. 0.782.
+- 🧍 **0 falls** on all 40 LAFAN1 clips at 5.3 minutes, every seed.
+- 🧮 **Exact gradients, no world-model gradients**, on one GPU with [NablaEngine](https://github.com/sailab-ai/NablaEngine) or MuJoCo Warp.
+
+<sub>LAFAN1, 40 clips, one RTX PRO 6000. Reproduced with this release (3 seeds): 0.721 / 0.866 / 0.890 in 1.5 / 4.4 / 8.5
+minutes, plateau 0.937. Details on the [project page](https://sailab.ai/nablamimic/).</sub>
 
 📄 [Paper](https://arxiv.org/abs/2610.41654) · 🌐 [Project page](https://sailab.ai/nablamimic/) · ⚙️ [NablaEngine](https://github.com/sailab-ai/NablaEngine)
-
-> This repository holds the configuration of the paper's first version (arXiv v1). The paper's current version (v2) and
-> the [project page](https://sailab.ai/nablamimic/) report results of the updated configuration, which will be released with
-> the ∇PO library.
 
 ## 🛠️ Installation
 
 Linux x86_64, an NVIDIA GPU with a CUDA 12 driver, Python 3.12, and the `nvcc` of a CUDA 12.x toolkit (12.8 or newer
-for Blackwell GPUs) for the engine's one-time build.
+for Blackwell GPUs) for NablaEngine's one-time build.
 
 ```bash
 git clone https://github.com/sailab-ai/NablaMimic && cd NablaMimic
-bash scripts/setup_env.sh    # .venv with pinned versions, the patched MuJoCo Warp, Menagerie's G1, NablaEngine, nablamimic
+bash scripts/setup_env.sh      # .venv: pinned versions, patched MuJoCo Warp, Menagerie's G1, NablaEngine, nablamimic
 source .venv/bin/activate
 ```
 
-The configurations in `configs/` use about 50 GB of GPU memory (tested on an RTX PRO 6000 and an H100). On a smaller
-GPU, lower `--replay-steps` / `--collect-envs` (the replay buffer) and `--num-envs` (BPTT windows per update) as needed;
-the reported results use the defaults.
+Details: [docs/installation.md](docs/installation.md).
 
-## 📦 Data
-
-LAFAN1 retargeted to the G1 (non-commercial, CC BY-NC-ND 4.0), pinned and checked by SHA-256:
-
-```bash
-pip install huggingface_hub
-bash scripts/download_lafan1.sh
-```
-
-BONES-SEED (gated, academic non-commercial licence) is optional: `bash scripts/download_bones_seed.sh DATA_DIR`.
-Neither dataset may be redistributed.
-
-## 🏋️ Train
+## 🏋️ Training and evaluation
 
 ```bash
 export XLA_PYTHON_CLIENT_PREALLOCATE=false
-python -m nablamimic.train --config configs/ours.args --out runs/ours_s0
+bash scripts/download_lafan1.sh && export LAFAN1_G1_DIR=$PWD/data/lafan1_g1    # LAFAN1 (CC BY-NC-ND 4.0)
+nablamimic-train configs/lafan1_tracking.toml --out runs/lafan1_s0 --set run.seed=0    # the results above
+# the paper's v2 configuration: configs/paper/nablamimic_arxiv_v2/lafan1_tracking.toml
+nablamimic-eval runs/lafan1_s0 --protocol lafan1_nominal_origin
 ```
 
-| Config | What |
-|---|---|
-| `configs/ours.args` | ∇Mimic on NablaEngine (recommended) |
-| `configs/ours_mjw.args` | ∇Mimic on MuJoCo Warp |
-| `configs/bones.args` | ∇Mimic on BONES-SEED (add `--motion-lib DATA_DIR/lib50`) |
-| `configs/shac*.args`, `configs/ppo*.args` | SHAC and PPO baselines (PPO: `python -m nablamimic.ppo`) |
-| `configs/reported/` | the configurations of the paper's comparisons and ablations |
+## 📚 Documentation
 
-Options after `--config` override the file (for example `--seed 1` or `--hours 1`). A stopped run continues with
-`--resume latest` and the same `--config` and `--out`.
+[docs/README.md](docs/README.md).
 
-## 📊 Evaluate
-
-```bash
-bash scripts/evaluate_run.sh runs/ours_s0    # every LAFAN1 clip once, on MuJoCo Warp -> runs/ours_s0/eval_nominal.json
-```
-
-## 📚 Citation
+## 📝 Citation
 
 ```bibtex
 @article{lu2026nablamimic,
@@ -113,6 +91,6 @@ bash scripts/evaluate_run.sh runs/ours_s0    # every LAFAN1 clip once, on MuJoCo
 }
 ```
 
-## License
+## 📄 License
 
 Apache License 2.0 (`LICENSE`, `NOTICE`); third-party code, models and data: `THIRD_PARTY_NOTICES.md`.

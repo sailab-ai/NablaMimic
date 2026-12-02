@@ -22,8 +22,8 @@ small patches that add backward-pass switches. `scripts/setup_mujoco_warp.sh` bu
 | `0003` | `MJW_CLAMP_SOFT=delta` | soft surrogate derivative of the actuator force clamp (not used by the provided configurations) |
 | `0004` | `MJW_IFT_SOLVE=k` | 1: the implicit-function solve of the adjoint scales its right-hand side by a power of two, so that the corner pivot of the augmented Cholesky factorization does not become NaN for large right-hand sides (bitwise the stock result wherever that is finite); 2: solve without the augmented border |
 
-`nablamimic.mjw_options.configure()` writes all six variables before `mujoco_warp` is imported, so nothing is inherited
-from the shell. The MuJoCo Warp training configurations (`configs/*_mjw.args`, `configs/reported/*_mjw.args`) use
+`nablamimic.physics.mjw_options.configure()` writes all six variables before `mujoco_warp` is imported, so nothing is inherited
+from the shell. The MuJoCo Warp training configurations (`configs/paper/nablamimic_arxiv_v1/*_mjw.toml`, `task.warp_*`) use
 `MJW_ADJ_NORMAL=3`, `MJW_ADJ_PARALLEL=1`, `MJW_IFT_SOLVE=1` (and `MJW_CLAMP_KV_FIX=0`, `MJW_CLAMP_SOFT=0`): the same
 gradient conventions as NablaEngine (the sphere / capsule self-contact normal held constant where |v| < 1 mm, the
 segment parameters of near-parallel capsules held constant, the actuator damping of clamped dofs kept in the qvel VJP),

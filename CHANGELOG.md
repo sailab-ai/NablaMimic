@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to this project are listed here. The project follows semantic versioning on 0.x.
+
+## 0.3.0
+
+Matches ∇Mimic, arXiv 2610.41654 version 2.
+
+- The final LAFAN1 tracking configuration of arXiv v2, `configs/paper/nablamimic_arxiv_v2/lafan1_tracking.toml`: the
+  v1 learner with a Polyak-averaged actor, Muon on the actor's hidden matrices, muP / SiLU / LayerNorm networks with
+  bf16 matrix products, 2048 windows per update with action noise 0.1, the applied action in the observation, domain
+  randomisation, an early policy learning-rate boost, a held then cosine schedule with a late drop, and
+  evaluation-guided resets; and the earlier recipe of v2, `lafan1_residual_ema_w100.toml`. The arXiv v1
+  configurations and ablations stay under `configs/paper/nablamimic_arxiv_v1/`.
+- Technique blocks (`configs/tech/`) for every configuration, approved in `configs/MANIFEST.toml`; configs are
+  composed from them, with `[tech.<name>]` overrides and the resolved record of every run (`config.resolved.toml`,
+  `config.json`).
+- The evaluation protocol `lafan1_nominal_origin` (returns scored with the reference velocity at the body origin) next
+  to `lafan1_nominal_v1`; evaluation inside training with the actor average.
+- Training physics: NablaEngine 1.0.5 (`task.physics = "engine"`, `task.engine` = `tree` for the published runs) or
+  the patched MuJoCo Warp (`"warp"`); `nablamimic-setup-warp` installs the patched MuJoCo Warp from the patches the
+  package ships.
+- A Python package with the configs and patches as package data: `nablamimic-train`, `nablamimic-eval`,
+  `nablamimic-export-policy`, `nablamimic-setup-warp`; shipped configs by reference (`nablamimic:<path>`).
+- Released-policy format (`actor.npz`, `policy_spec.json`) and the NumPy loader `nablamimic.policy`.
+- Reproductions with provenance in `docs/results/lafan1_v1/` and `docs/results/lafan1_v2/`, checked against the
+  papers' curves in `docs/results/reference/`.

@@ -1,0 +1,1 @@
+# Justified exceptions of tools/check_public.py: "<path glob> <rule>  # reason", one per line.

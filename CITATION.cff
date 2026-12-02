@@ -1,20 +1,33 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
+message: "If you use this software, please cite the ∇Mimic paper (arXiv 2610.41654, version 2) as below."
 type: software
 title: "NablaMimic"
 abstract: >-
-  Whole-body motion tracking for the Unitree G1 (mjlab model), trained by backpropagation through a differentiable
-  simulator (NablaEngine or a patched MuJoCo Warp), with SHAC and PPO baselines, the nominal LAFAN1 evaluation and
-  the BONES-SEED benchmark.
+  Humanoid motion tracking with first-order policy optimization that backpropagates the return through an exact
+  differentiable simulator (NablaEngine or a patched MuJoCo Warp): the code and configurations of ∇Mimic.
 authors:
   - name: "The NablaMimic Authors"
-version: 0.2.0
+version: 0.3.0
 license: Apache-2.0
 repository-code: "https://github.com/sailab-ai/NablaMimic"
 keywords:
   - motion tracking
   - humanoid
   - differentiable simulation
-  - reinforcement learning
+  - policy optimization
   - JAX
   - MuJoCo
+preferred-citation:
+  type: article
+  title: "∇Mimic: Ultra-Efficient Humanoid Control with Differentiable Simulation"
+  authors:
+    - family-names: Lu
+      given-names: Weyl
+    - family-names: Chen
+      given-names: Yubei
+  journal: "arXiv preprint arXiv:2610.41654"
+  year: 2026
+  notes: "Version 2 (arXiv:2610.41654v2)"
+  identifiers:
+    - type: other
+      value: "arXiv:2610.41654v2"

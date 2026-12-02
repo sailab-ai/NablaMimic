@@ -18,7 +18,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VENV="${1:-${VENV:-$ROOT/.venv}}"
 PY="${PYTHON:-python3.12}"
 WARP_WHL="https://github.com/NVIDIA/warp/releases/download/v1.18.0/warp_lang-1.18.0+cu12-py3-none-manylinux_2_28_x86_64.whl"
-ENGINE_SPEC="${ENGINE_SPEC-nablaengine[jax] @ git+https://github.com/OamIcs/NablaEngine.git@c61a6fe7f5ec47c7f4f9b0a4c055d60cbe40807c}"
+ENGINE_SPEC="${ENGINE_SPEC-nablaengine[jax] @ git+https://github.com/sailab-ai/NablaEngine.git@8050a65daa71fbbcfe84b1b74d85443c2db960fa}"
 [[ -x "$VENV/bin/python" ]] || "$PY" -m venv "$VENV"
 VPY="$VENV/bin/python"
 "$VPY" -m pip install -q --upgrade pip

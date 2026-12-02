@@ -1,8 +1,7 @@
-"""NablaMimic: whole-body motion tracking for the Unitree G1 trained by backpropagation through a differentiable
-simulator.
+"""NablaMimic: humanoid motion tracking by first-order policy optimization, which backpropagates the return through an
+exact differentiable simulator (∇Mimic, arXiv 2610.41654).
 
-Importing the package loads nothing heavy: MuJoCo Warp reads its backward switches at import, so it is imported only
-after mjw_options.configure() (sim.make_warp, evaluate.py, bones/benchmark.py).
+Importing the package loads nothing heavy (no JAX, no simulator).
 """
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"

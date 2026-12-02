@@ -2,7 +2,7 @@
 # which adds the CUDA 12 build of warp-lang 1.18.0 from the NVIDIA/warp GitHub release (the PyPI wheel targets CUDA 13),
 # the patched MuJoCo Warp (scripts/setup_mujoco_warp.sh), NablaEngine (without dependencies: they are listed here)
 # and this package:
-#   nablaengine[jax] @ git+https://github.com/OamIcs/NablaEngine.git@c61a6fe7f5ec47c7f4f9b0a4c055d60cbe40807c
+#   nablaengine[jax] @ git+https://github.com/sailab-ai/NablaEngine.git@8050a65daa71fbbcfe84b1b74d85443c2db960fa
 absl-py==2.5.1
 etils==1.14.0
 fsspec==2026.9.0
