@@ -9,6 +9,8 @@ All notable changes to this project are listed here. The project follows semanti
   plane-capsule contacts as MuJoCo C 3.17.
 - Patched NablaEngine `0002`: the forest engine's convex pairs as MuJoCo C 3.17 (alignment tolerances, the depth of a
   single clipped point, the mesh hill-climb start, `gjkIntersect` and EPA).
+- Patched NablaEngine `0003`: double-precision options, off by default: `DK_CCD_DOUBLE=1` (convex pairs in double in
+  the forward) and `DK_FP64=1` (the whole forest engine in double, JAX FFI in float64); `DK_NVCC_EXTRA` nvcc flags.
 
 ## 0.3.1
 
