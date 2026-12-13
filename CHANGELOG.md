@@ -7,6 +7,8 @@ All notable changes to this project are listed here. The project follows semanti
 - Optional patched NablaEngine: `scripts/setup_nablaengine.sh` applies `patches/nablaengine/` to NablaEngine 1.0.5
   and installs it in place of the wheel. `0001`: the forest engine's plane-cylinder, capsule-box, sphere-capsule and
   plane-capsule contacts as MuJoCo C 3.17.
+- Patched NablaEngine `0002`: the forest engine's convex pairs as MuJoCo C 3.17 (alignment tolerances, the depth of a
+  single clipped point, the mesh hill-climb start, `gjkIntersect` and EPA).
 
 ## 0.3.1
 
