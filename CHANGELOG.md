@@ -2,6 +2,12 @@
 
 All notable changes to this project are listed here. The project follows semantic versioning on 0.x.
 
+## Unreleased
+
+- Optional patched NablaEngine: `scripts/setup_nablaengine.sh` applies `patches/nablaengine/` to NablaEngine 1.0.5
+  and installs it in place of the wheel. `0001`: the forest engine's plane-cylinder, capsule-box, sphere-capsule and
+  plane-capsule contacts as MuJoCo C 3.17.
+
 ## 0.3.1
 
 The code moves to the `nablapo` library: this repository now pins `nablapo==0.1.0` (PyPI) and holds the ∇Mimic
