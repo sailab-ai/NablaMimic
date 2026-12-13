@@ -49,6 +49,11 @@ Separate packages, licensed under the Apache License 2.0 with their own notices:
 (<https://github.com/sailab-ai/NablaPO>) and NablaEngine 1.0.5 (<https://github.com/sailab-ai/NablaEngine>, distribution
 `nablaengine`); installed by `scripts/setup_env.sh` from PyPI, not shipped here.
 
+`scripts/setup_nablaengine.sh` (optional) fetches NablaEngine's source at the 1.0.5 release commit `8050a65` and applies
+`patches/nablaengine/`, modifications of its source files that follow MuJoCo 3.17's C code
+(<https://github.com/google-deepmind/mujoco>, Apache License 2.0, Copyright DeepMind Technologies Limited); the patches
+are distributed under the Apache License 2.0.
+
 ## Data (never redistributed)
 
 - **LAFAN1** (Ubisoft La Forge), licensed CC BY-NC-ND 4.0, and its Unitree G1 retargets in the Hugging Face dataset
