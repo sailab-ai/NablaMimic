@@ -27,6 +27,16 @@ nablapo-setup-warp                                    # the patched MuJoCo Warp 
 `pip install nablapo` alone is the NumPy policy loader (`nablapo.policy.load`). The extras are listed in nablapo's
 `docs/installation.md`.
 
+## Patched NablaEngine (optional)
+
+```bash
+bash scripts/setup_nablaengine.sh [DEST] [--no-install]   # DEST default third_party/NablaEngine
+```
+
+The script replaces the engine in the active environment with NablaEngine 1.0.5 plus the patches in
+`patches/nablaengine/` (the forest engine's contacts computed as MuJoCo C 3.17 computes them; each patch file starts
+with a description of what it changes and its switches). `pip install --no-deps nablaengine==1.0.5` restores the wheel. The published results use the unpatched engine.
+
 ## Configurations
 
 `configs/` holds one-line configs whose `base` is the config nablapo ships under the same path

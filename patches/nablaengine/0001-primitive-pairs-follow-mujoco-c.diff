@@ -1,0 +1,203 @@
+NablaEngine 1.0.5, forest engine: primitive contact pairs computed as MuJoCo C 3.17 does (float32 build).
+
+- plane-cylinder (g1_engine/cylinder.py): the direction of the lowest rim point follows the tilt down to 1e-15 and
+  then the cylinder's own x axis (mjc_PlaneCylinder); MuJoCo Warp switches to the world x axis below a tilt of 1e-6,
+  which turns the support triangle of a cylinder standing on its cap. The tilt is also computed as ax x (ax x n), which
+  keeps it in float32 within 1e-3 of upright.
+- capsule-box (forest_engine/step.py): two box edges at the same distance within float32 rounding (a capsule parallel
+  to a face that it overhangs) take the edge from which a second contact exists, the edge exact arithmetic picks.
+- sphere-capsule (forest_engine/step.py): the exact projection on the segment (mjc_SphereCapsule) instead of MuJoCo
+  Warp's +1e-6 in the denominator, which moves the contact along a short capsule.
+- plane-capsule (forest_engine/step.py, adjoint_contact.py): the friction frame keeps the projected capsule axis at
+  every tilt, as mju_makeFrame; the adjoint takes the same branch as the forward.
+
+diff --git a/src/nablaengine/forest_engine/adjoint_contact.py b/src/nablaengine/forest_engine/adjoint_contact.py
+index 3b44755..5f38200 100644
+--- a/src/nablaengine/forest_engine/adjoint_contact.py
++++ b/src/nablaengine/forest_engine/adjoint_contact.py
+@@ -45,7 +45,7 @@ static_assert(NFLOSS == 0, "(the forest engine: the contact adjoint is not used,
+ #define ADJ_BR_FREE1 1      // capsule-capsule: segment parameter x1 free (inside, not clamped)
+ #define ADJ_BR_FREE2 2      // capsule-capsule x2 / sphere-capsule t free
+ #define ADJ_BR_PARALLEL 4   // capsule-capsule parallel branch (|det| < 1e-15), the tape's slot = the candidate
+-#define ADJ_BR_FALLBACK 8   // plane-capsule: the projected axis is shorter than 0.5, the frame uses make_frame's basis
++#define ADJ_BR_FALLBACK 8   // plane-capsule: the projected axis is shorter than 1e-6, the frame uses make_frame's basis
+ #define ADJ_BR_FRAME_Z 16   // the frame's basis vector is e_z (|n_y| >= 0.5), else e_y
+ """
+ 
+@@ -320,7 +320,7 @@ __device__ __noinline__ int adj_contact_geom(int t1, int t2, int slot, const flo
+     float axis[3];
+     zaxis_rn(q2, axis);
+     const float bn = plane_capsule_frame(n, axis, fr), *b = fr + 3;
+-    if (bn < 0.5f) {
++    if (bn < 1e-6f) {  // the forward's test (plane_capsule_frame)
+       br |= ADJ_BR_FALLBACK;
+       if (!(-0.5f < n[1] && n[1] < 0.5f)) br |= ADJ_BR_FRAME_Z;
+     }
+diff --git a/src/nablaengine/forest_engine/step.py b/src/nablaengine/forest_engine/step.py
+index 9bffd66..dee7c96 100644
+--- a/src/nablaengine/forest_engine/step.py
++++ b/src/nablaengine/forest_engine/step.py
+@@ -816,14 +816,17 @@ __device__ __forceinline__ float plane_point(const float* p1, const float* n, co
+   return dist;
+ }
+ 
+-// the frame of a plane-capsule contact: rows n, b = the capsule axis projected on the plane and normalized (make_frame's
+-// basis vector where the projection is shorter than 0.5), n x b; returns the projection's length
++// the frame of a plane-capsule contact: rows n, b = the capsule axis projected on the plane and normalized, n x b;
++// returns the projection's length. MuJoCo C (mjc_PlaneCapsule, mju_makeFrame) keeps the projected axis at every tilt:
++// its 0.5 test is on the axis before the projection, which has length 1. MuJoCo Warp tests the projection and falls
++// back to make_frame's basis below 0.5, which turns the friction pyramid of a capsule tilted more than 60 degrees.
++// Below 1e-6 the projection has no direction in float32 (an upright capsule) and make_frame's basis is used.
+ __device__ __forceinline__ float plane_capsule_frame(const float* n, const float* axis, float* fr) {
+   float na = dot3_rn(n, axis), b[3];
+   for (int k = 0; k < 3; k++) b[k] = RFMS(n[k], na, axis[k]);
+   float bn = sqrtf(dot3_rn(b, b));
+   if (bn > 0.f) for (int k = 0; k < 3; k++) b[k] /= bn;
+-  if (bn < 0.5f) {
++  if (bn < 1e-6f) {
+     b[0] = 0.f; b[1] = 0.f; b[2] = 0.f;
+     if (-0.5f < n[1] && n[1] < 0.5f) b[1] = 1.f; else b[2] = 1.f;
+   }
+@@ -849,7 +852,9 @@ __device__ __forceinline__ float segment_point(const float* p1, const float* p2,
+   for (int k = 0; k < 3; k++) {
+     a[k] = RFMS(axis[k], hl, p2[k]); ab[k] = RMUL(RMUL(2.f, axis[k]), hl); ap[k] = RSUB(p1[k], a[k]);
+   }
+-  *gam = RADD(dot3_rn(ab, ab), 1e-6f);
++  // MuJoCo Warp adds 1e-6 here; MuJoCo C projects exactly (mjc_SphereCapsule), and for a short capsule the constant
++  // moves the contact along the axis (0.25% of the length at 2 cm). The floor only guards a capsule of zero length.
++  *gam = fmaxf(dot3_rn(ab, ab), 1e-30f);
+   float raw = dot3_rn(ap, ab) / *gam;
+   *t = fminf(fmaxf(raw, 0.f), 1.f);
+   for (int k = 0; k < 3; k++) pt[k] = RFMA(*t, ab[k], a[k]);
+@@ -1012,7 +1017,18 @@ __device__ void capsule_box(S& s, int pair, const float* cp, const float* axisw,
+       dif[j] += bs[j] * x1;
+       int ct = s1 * 3 + s2;
+       float dsq = dot3(dif, dif);
+-      if (dsq < bestdist - 1e-15f) {
++      bool take = dsq < bestdist - 1e-15f;
++      if (cltype >= 0 && cltype / 3 == 1 && ct / 3 == 1 && fabsf(dsq - bestdist) <= 1e-6f * bestdist) {
++        // two box edges at the same distance within float32 rounding (a capsule parallel to a face that it overhangs
++        // on both sides): exact arithmetic picks the edge the capsule leans towards, which is the one a second contact
++        // starts from; the first one found may be the other, and the second contact is then lost (MuJoCo C in float64
++        // returns both)
++        const int co = (axisdir ^ clcorner) & (7 - (1 << cledge));
++        const int cn = (axisdir ^ (i + (1 << j) * (ct / 6))) & (7 - (1 << j));
++        const bool ho = co == 1 || co == 2 || co == 4, hn = cn == 1 || cn == 2 || cn == 4;
++        if (ho != hn) take = hn;
++      }
++      if (take) {
+         bestdist = dsq; bestseg = x2; bestbox = x1;
+         clcorner = i + (1 << j) * (ct / 6); cledge = j; cltype = ct;
+       }
+diff --git a/src/nablaengine/g1_engine/cylinder.py b/src/nablaengine/g1_engine/cylinder.py
+index 9624f1b..ec7605a 100644
+--- a/src/nablaengine/g1_engine/cylinder.py
++++ b/src/nablaengine/g1_engine/cylinder.py
+@@ -12,9 +12,16 @@ __device__ __forceinline__ T cyl_dot(const T* a, const T* b) { return a[0] * b[0
+ template <class T>
+ __device__ __forceinline__ T cyl_safe_div(T x, T y) { return x / (y != 0.f ? y : T(1e-15f)); }
+ 
+-// plane (point pp, unit normal n) and cylinder (centre c, unit axis, radius r, half height hh): dist[4], pos[4][3]
++__device__ __forceinline__ float cyl_const(float x) { return x; }
++__device__ __forceinline__ D1 cyl_const(D1 x) { return D1(x.v); }
++
++// plane (point pp, unit normal n) and cylinder (centre c, unit axis, local x axis xax, radius r, half height hh):
++// dist[4], pos[4][3]. The direction of the lowest rim point follows MuJoCo C (engine_collision_primitive.c
++// mjc_PlaneCylinder): the tilt direction down to a tilt of 1e-15, the cylinder's x axis below. MuJoCo Warp switches
++// to the world's x axis below a tilt of 1e-6, which turns the three support points of a cylinder standing on its cap.
+ template <class T>
+-__device__ void cyl_plane_t(const T* pp, const T* n, const T* c, const T* axis_in, T r, T hh, T* dist, T* pos) {
++__device__ void cyl_plane_t(const T* pp, const T* n, const T* c, const T* axis_in, const T* xax, T r, T hh, T* dist,
++                            T* pos) {
+   T ax[3] = {axis_in[0], axis_in[1], axis_in[2]};
+   T prjaxis = cyl_dot(n, ax);
+   if (prjaxis > 0.f) {  // the axis towards the plane
+@@ -23,14 +30,18 @@ __device__ void cyl_plane_t(const T* pp, const T* n, const T* c, const T* axis_i
+   }
+   T dc[3] = {c[0] - pp[0], c[1] - pp[1], c[2] - pp[2]};
+   T dist0 = cyl_dot(dc, n);
+-  T vec[3];
+-  for (int k = 0; k < 3; k++) vec[k] = ax[k] * prjaxis - n[k];  // -n without its axis component
++  // -n without its axis component, ax (ax . n) - n, as ax x (ax x n): in float32 the first form loses the tilt to
++  // rounding (its normal component is c * c - 1) once the axis is within 1e-3 of the normal
++  T w[3] = {ax[1] * n[2] - ax[2] * n[1], ax[2] * n[0] - ax[0] * n[2], ax[0] * n[1] - ax[1] * n[0]};
++  T vec[3] = {ax[1] * w[2] - ax[2] * w[1], ax[2] * w[0] - ax[0] * w[2], ax[0] * w[1] - ax[1] * w[0]};
+   T len_sqr = cyl_dot(vec, vec);
+-  if (len_sqr >= 1e-12f) {
++  if (len_sqr >= 1e-30f) {
+     T s = cyl_safe_div(r, t_sqrt(len_sqr));
+     for (int k = 0; k < 3; k++) vec[k] = vec[k] * s;
+-  } else {  // the axis along the normal: the cylinder's world x
+-    vec[0] = T(1.f) * r; vec[1] = T(0.f) * r; vec[2] = T(0.f) * r;
++    // below a tilt of 1e-6 the direction's derivative (of order r / tilt) is dropped, as on MuJoCo Warp's branch
++    if (!(len_sqr >= 1e-12f)) for (int k = 0; k < 3; k++) vec[k] = cyl_const(vec[k]);
++  } else {  // the axis along the normal: the cylinder's x axis
++    for (int k = 0; k < 3; k++) vec[k] = xax[k] * r;
+   }
+   T prjvec = cyl_dot(vec, n);
+   for (int k = 0; k < 3; k++) ax[k] = ax[k] * hh;
+@@ -96,9 +107,14 @@ __device__ T cyl_sphere_t(const T* sp, T sr, const T* c, const T* axis, T cr, T
+ }
+ 
+ // the forward's and the replay's single float copies
+-__device__ __noinline__ void cyl_plane(const float* pp, const float* n, const float* c, const float* axis, float r,
+-                                       float hh, float* dist, float* pos) {
+-  cyl_plane_t<float>(pp, n, c, axis, r, hh, dist, pos);
++__device__ __noinline__ void cyl_plane(const float* pp, const float* n, const float* c, const float* axis,
++                                       const float* xax, float r, float hh, float* dist, float* pos) {
++  cyl_plane_t<float>(pp, n, c, axis, xax, r, hh, dist, pos);
++}
++__device__ __forceinline__ void cyl_xaxis(const float* q, float* a) {  // a = q e_x (q = w, x, y, z), no contraction
++  a[0] = __fsub_rn(1.f, __fmul_rn(2.f, __fadd_rn(__fmul_rn(q[2], q[2]), __fmul_rn(q[3], q[3]))));
++  a[1] = __fmul_rn(2.f, __fadd_rn(__fmul_rn(q[1], q[2]), __fmul_rn(q[0], q[3])));
++  a[2] = __fmul_rn(2.f, __fsub_rn(__fmul_rn(q[1], q[3]), __fmul_rn(q[0], q[2])));
+ }
+ __device__ __noinline__ float cyl_sphere(const float* sp, float sr, const float* c, const float* axis, float cr,
+                                          float hh, float* dist, float* pos, float* n) {
+@@ -108,9 +124,10 @@ __device__ __noinline__ float cyl_sphere(const float* sp, float sr, const float*
+ """
+ 
+ FWD_PLANE = """    else if (t2 == 5) {  // plane-cylinder (g1_engine.cylinder)
+-      float axis[3], fr[9], d4[4], p4[12];
++      float axis[3], xax[3], fr[9], d4[4], p4[12];
+       zaxis_rn(q2, axis);
+-      cyl_plane(p1, n, p2, axis, sz2[0], sz2[1], d4, p4);
++      cyl_xaxis(q2, xax);
++      cyl_plane(p1, n, p2, axis, xax, sz2[0], sz2[1], d4, p4);
+       make_frame(n, fr);
+       for (int i = 0; i < 4; i++)
+         if (d4[i] < 0.f) add_contact(s, pair, i, d4[i], p4 + 3 * i, fr);
+@@ -128,9 +145,10 @@ FWD_SPHERE = """  if (t1 == 1 && t2 == 5) {  // sphere-cylinder (g1_engine.cylin
+ 
+ ADJ_PLANE = """    if (t2 == 5) {  // plane-cylinder (g1_engine.cylinder): the forward's contact `slot`, then its VJP over duals (the
+       // cylinder's 6 pose directions; the frame is the plane's)
+-      float axis[3], d4[4], p4[12];
++      float axis[3], xax[3], d4[4], p4[12];
+       zaxis_rn(q2, axis);
+-      cyl_plane(p1, n, p2, axis, sz2[0], sz2[1], d4, p4);
++      cyl_xaxis(q2, xax);
++      cyl_plane(p1, n, p2, axis, xax, sz2[0], sz2[1], d4, p4);
+       *dist = d4[slot];
+       for (int k = 0; k < 3; k++) pos[k] = p4[3 * slot + k];
+       make_frame(n, fr);
+@@ -139,15 +157,17 @@ ADJ_PLANE = """    if (t2 == 5) {  // plane-cylinder (g1_engine.cylinder): the f
+         D1 P[3], N[3];
+         for (int t = 0; t < 3; t++) { P[t] = D1(p1[t]); N[t] = D1(n[t]); }
+         for (int j = 0; j < 6; j++) {
+-          float ea[3] = {0.f, 0.f, 0.f}, ta[3];
++          float ea[3] = {0.f, 0.f, 0.f}, ta[3], tx[3];
+           ea[j % 3] = 1.f;
+           cross(ea, axis, ta);
+-          D1 C[3], A[3], dd[4], pp[12];
++          cross(ea, xax, tx);
++          D1 C[3], A[3], X[3], dd[4], pp[12];
+           for (int t = 0; t < 3; t++) {
+             C[t] = D1(p2[t], j < 3 && t == j ? 1.f : 0.f);
+             A[t] = D1(axis[t], j >= 3 ? ta[t] : 0.f);
++            X[t] = D1(xax[t], j >= 3 ? tx[t] : 0.f);
+           }
+-          cyl_plane_t<D1>(P, N, C, A, D1(sz2[0]), D1(sz2[1]), dd, pp);
++          cyl_plane_t<D1>(P, N, C, A, X, D1(sz2[0]), D1(sz2[1]), dd, pp);
+           float gj = cot[0] * dd[slot].d;
+           for (int t = 0; t < 3; t++) gj += cot[1 + t] * pp[3 * slot + t].d;
+           gb[6 + j] = gj;
