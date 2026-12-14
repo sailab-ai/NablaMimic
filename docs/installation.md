@@ -37,6 +37,11 @@ The script replaces the engine in the active environment with NablaEngine 1.0.5 
 `patches/nablaengine/` (the forest engine's contacts computed as MuJoCo C 3.17 computes them; each patch file starts
 with a description of what it changes and its switches). `pip install --no-deps nablaengine==1.0.5` restores the wheel. The published results use the unpatched engine.
 
+With patch `0003`, `DK_FP64=1` builds the forest engine in double precision, and its JAX FFI then takes and returns
+float64 arrays. JAX makes float64 arrays only with its 64-bit mode on, so a `DK_FP64=1` process must call
+`jax.config.update("jax_enable_x64", True)` (or set `JAX_ENABLE_X64=1`) before it creates any input for the engine;
+without it the engine stops with `qpos must be float64 ..., got float32`.
+
 ## Configurations
 
 `configs/` holds one-line configs whose `base` is the config nablapo ships under the same path
