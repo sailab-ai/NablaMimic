@@ -2,6 +2,16 @@
 
 All notable changes to this project are listed here. The project follows semantic versioning on 0.x.
 
+## Unreleased
+
+- Optional patched NablaEngine: `scripts/setup_nablaengine.sh` applies `patches/nablaengine/` to NablaEngine 1.0.5
+  and installs it in place of the wheel. `0001`: the forest engine's plane-cylinder, capsule-box, sphere-capsule and
+  plane-capsule contacts as MuJoCo C 3.17.
+- Patched NablaEngine `0002`: the forest engine's convex pairs as MuJoCo C 3.17 (alignment tolerances, the depth of a
+  single clipped point, the mesh hill-climb start, `gjkIntersect` and EPA).
+- Patched NablaEngine `0003`: double-precision options, off by default: `DK_CCD_DOUBLE=1` (convex pairs in double in
+  the forward) and `DK_FP64=1` (the whole forest engine in double, JAX FFI in float64); `DK_NVCC_EXTRA` nvcc flags.
+
 ## 0.3.1
 
 The code moves to the `nablapo` library: this repository now pins `nablapo==0.1.0` (PyPI) and holds the ∇Mimic
